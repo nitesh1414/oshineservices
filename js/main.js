@@ -1,23 +1,6 @@
 const menu = document.querySelector('.menu');
 const nav = document.querySelector('nav');
 const header = document.querySelector('header');
-const themeSwitch = document.querySelector('.theme-switch');
-const root = document.documentElement;
-
-function updateThemeLabel() {
-  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  themeSwitch.title = 'Switch to ' + next + ' mode';
-  themeSwitch.setAttribute('aria-label', themeSwitch.title);
-}
-
-updateThemeLabel();
-themeSwitch.addEventListener('click', () => {
-  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  updateThemeLabel();
-  try {
-    localStorage.setItem('oshin-theme', root.dataset.theme);
-  } catch { /* The switch still works when storage is disabled. */ }
-});
 
 function setMenu(open) {
   menu.setAttribute('aria-expanded', String(open));
