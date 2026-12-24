@@ -1,9 +1,22 @@
-# Runtime cache of the document generator (dompdf fonts / temp files)
-documents/storage/*
-!documents/storage/.gitkeep
-!documents/storage/.htaccess
+# Runtime files. Keep the cache directory and its web access policy.
+/documents/storage/*
+!/documents/storage/.gitkeep
+!/documents/storage/.htaccess
+/documents/vendor/dompdf/dompdf/lib/fonts/*.afm.json
+/documents/vendor/dompdf/dompdf/lib/fonts/*.ufm.json
 
-# OS / editor noise
+# Local test exports, dependencies used only by development tools, and logs
+/Test/
+/node_modules/
+composer.phar
+*.log
+
+# Local settings and editor metadata
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+*.iml
 .DS_Store
 Thumbs.db
-*.log

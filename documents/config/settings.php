@@ -11,18 +11,6 @@ return [
     'app_name'   => 'Oshin Services · Document Generator',
     'site_url'   => '../index.html',      // link back to the main website
 
-    /*
-     * Admin password used by the "Admin" sign-in on the website.
-     *
-     * Change it from the admin panel (Dashboard → Change password): the new
-     * password is written back to this entry as a secure password_hash()
-     * string, so this file must be writable by the web server.
-     *
-     * A plain-text value is also accepted here, which is handy for a reset:
-     * set it to e.g. 'temporary-123', sign in, then change it from the panel.
-     */
-    'admin_password' => '1234',
-
     'session_name' => 'osdocs',
 
     // Document defaults
@@ -36,7 +24,8 @@ return [
 
     // PDF layout
     'paper'            => 'A4',
-    'invoice_title'    => 'TAX INVOICE',
+    'invoice_title'    => 'INVOICE',
+    'default_invoice_title' => 'INVOICE',
     'quotation_title'  => 'QUOTATION',
     'min_item_rows'    => 7,    // blank rows padded into the items table so short documents keep the layout
 
@@ -48,8 +37,15 @@ return [
         'attention'       => 'The Territory Manager (RS)',
         'address'         => "Business Process Excellence Centre (BPEC), 8th Floor, BPCL Office Complex,\nPlot No. 6, Sector-2, Behind Cidco Garden, Kharghar, Navi Mumbai - 410210",
         'gstin'           => '27AAACB2902M1ZT',
+        'pan'             => 'AAACB2902M',
         'place_of_supply' => 'Nagpur, Maharashtra',
         'state_code'      => '27',
+    ],
+
+    'invoice_copy_to' => [
+        'attention' => 'The Territory Manager (RS)',
+        'name'      => 'Bharat Petroleum Co. Ltd.',
+        'address'   => "Civil Lines, Nagpur, Maharashtra - 440017",
     ],
 
     /*

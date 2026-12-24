@@ -44,6 +44,7 @@ foreach ($errors as $key => $message) {
 <?php endif; ?>
 
 <form method="post" action="<?= e($formAction) ?>" id="documentForm" class="needs-validation" novalidate
+      data-max-items="<?= Document::MAX_ITEMS ?>" data-max-terms="<?= Document::MAX_TERMS ?>" data-max-line-paise="<?= Document::MAX_LINE_PAISE ?>"
       data-tax-type="<?= e($doc->tax_type) ?>" data-currency="<?= e($settings['currency_symbol']) ?>"
       data-default-gst="<?= e((string) $settings['default_gst_rate']) ?>" data-default-unit="<?= e($settings['default_unit']) ?>">
 
@@ -200,7 +201,7 @@ foreach ($errors as $key => $message) {
         </div>
         <div class="items-toolbar">
             <button type="button" class="btn btn-outline-accent btn-sm" id="addRowBtn">+ Add item</button>
-            <span class="text-small text-muted"><span id="itemCount"><?= count($doc->items) ?></span> item(s)</span>
+            <span class="text-small text-muted"><span id="itemCount"><?= count($doc->items) ?></span> of <?= Document::MAX_ITEMS ?> items</span>
         </div>
     </section>
 
@@ -213,7 +214,8 @@ foreach ($errors as $key => $message) {
                     <span class="text-small text-muted">One condition per line</span>
                 </div>
                 <div class="docs-card-body">
-                    <textarea class="form-control" name="terms" id="terms" rows="8"><?= e(implode("\n", $doc->terms)) ?></textarea>
+                    <textarea class="form-control" name="terms" id="terms" aria-describedby="termsLimit" rows="8"><?= e(implode("\n", $doc->terms)) ?></textarea>
+                    <small class="form-text" id="termsLimit">Up to <?= Document::MAX_TERMS ?> non-empty lines</small>
                 </div>
             </section>
         </div>

@@ -45,11 +45,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $download = (($_POST['action'] ?? 'download') !== 'preview');
 
         stream_pdf($html, $doc->fileName(), $download, [
+            'invoice'  => $doc->isInvoice(),
             'title'    => $doc->title() . ' ' . $doc->number . ' – ' . $org['name'],
             'author'   => $org['name'],
             'subject'  => $doc->typeLabel() . ' for ' . $doc->customer['name'],
             'keywords' => $doc->typeLabel() . ', ' . $org['name'] . ', ' . $doc->number,
-            'footer'   => $org['name'] . ' · ' . $doc->title() . ' ' . $doc->number . ' · Generated on ' . date('d-M-Y H:i'),
+            'footer'   => $documentType === Document::TYPE_QUOTATION
+                ? $org['name'] . ' · ' . $doc->title() . ' ' . $doc->number . ' · Generated on ' . date('d-M-Y H:i')
+                : '',
+            'page_numbers' => $documentType === Document::TYPE_QUOTATION,
         ]);
         // stream_pdf() exits.
     }
@@ -62,11 +66,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $pageTitle = 'New ' . $doc->typeLabel() . ' – ' . $org['name'];
 
 echo render_template('layout/header', ['pageTitle' => $pageTitle, 'settings' => $settings, 'org' => $org]);
-echo render_template('forms/document_form', [
+$formTemplate = $documentType === Document::TYPE_INVOICE ? 'forms/invoice_editor' : 'forms/document_form';
+echo render_template($formTemplate, [
     'doc'        => $doc,
     'org'        => $org,
+    'organizations' => $organizations,
     'settings'   => $settings,
     'errors'     => $errors,
     'formAction' => $formAction,
 ]);
-echo render_template('layout/footer', ['settings' => $settings, 'scripts' => ['assets/js/app.js?v=2']]);
+echo render_template('layout/footer', ['settings' => $settings, 'scripts' => ['assets/js/app.js?v=6']]);

@@ -5,8 +5,6 @@
  */
 
 define('APP_ROOT', dirname(__DIR__));
-// Password the application ships with; the dashboard warns until it has been changed.
-define('DEFAULT_ADMIN_PASSWORD', '1234');
 
 $settings      = require APP_ROOT . '/config/settings.php';
 $organizations = require APP_ROOT . '/config/organizations.php';
@@ -17,11 +15,16 @@ require_once APP_ROOT . '/includes/Document.php';
 // ---------------------------------------------------------------------------
 // Error handling: never leak stack traces to visitors, always log them.
 // ---------------------------------------------------------------------------
-error_reporting(E_ALL);
+// PHP 8.5 emits deprecation notices from some bundled Dompdf internals. They
+// are compatibility notices, not rendering failures, and must not abort PDFs.
+error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 
 set_error_handler(function ($severity, $message, $file, $line) {
+    if ($severity === E_DEPRECATED || $severity === E_USER_DEPRECATED) {
+        return true;
+    }
     if (!(error_reporting() & $severity)) {
         return false;
     }

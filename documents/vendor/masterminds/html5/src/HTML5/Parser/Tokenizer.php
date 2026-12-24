@@ -507,7 +507,7 @@ class Tokenizer
         $this->scanner->whitespace();
 
         $val = $this->attributeValue();
-        if ($isValidAttribute) {
+        if ($isValidAttribute && !array_key_exists($name, $attributes)) {
             $attributes[$name] = $val;
         }
 
@@ -567,7 +567,7 @@ class Tokenizer
      */
     protected function quotedAttributeValue($quote)
     {
-        $stoplist = "\f" . $quote;
+        $stoplist = $quote;
         $val = '';
 
         while (true) {
@@ -683,6 +683,16 @@ class Tokenizer
             return true;
         }
 
+        // <!--->. Abruptly closed empty comment, handled like <!-->.
+        if ('-' == $tok && '>' == $this->scanner->peek()) {
+            // Parse error. Emit an empty comment token.
+            $this->parseError("Expected comment data, got '->'");
+            $this->events->comment('');
+            $this->scanner->consume(2);
+
+            return true;
+        }
+
         // Replace NULL with the replacement char.
         if ("\0" == $tok) {
             $tok = UTF8Utils::FFFD;
@@ -729,6 +739,7 @@ class Tokenizer
         // Test for '!>'
         if ('!' == $this->scanner->current() && '>' == $this->scanner->peek()) {
             $this->scanner->consume(); // Consume the last '>'
+
             return true;
         }
         // Unread '-' and one of '!' or '>';
@@ -1127,7 +1138,7 @@ class Tokenizer
                 return '&';
             }
 
-            // Hexidecimal encoding.
+            // Hexadecimal encoding.
             // X[0-9a-fA-F]+;
             // x[0-9a-fA-F]+;
             if ('x' === $tok || 'X' === $tok) {
@@ -1207,6 +1218,10 @@ class Tokenizer
      */
     protected function is_alpha($input)
     {
+        if (!is_string($input) || 1 !== strlen($input)) {
+            return false;
+        }
+
         $code = ord($input);
 
         return ($code >= 97 && $code <= 122) || ($code >= 65 && $code <= 90);

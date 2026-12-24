@@ -1,5 +1,9 @@
 {
     "require": {
-        "dompdf/dompdf": "^3.0"
+        "dompdf/dompdf": "^3.1.6",
+        "masterminds/html5": "^2.11.1",
+        "php-64bit": ">=7.4",
+        "ext-gd": "*",
+        "ext-mbstring": "*"
     }
 }

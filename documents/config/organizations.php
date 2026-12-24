@@ -49,8 +49,8 @@ return [
             'No responsibility after delivery.',
             'Payment must be made within 15 days from the date of invoice.',
             'Subject to Nagpur jurisdiction.',
-            'We declare that this invoice shows the actual price of the goods/services described and that all particulars are true and correct.',
         ],
+        'invoice_declaration' => 'We declare that this invoice shows the actual price of the goods/services described and that all particulars are true and correct.',
         'quotation_terms' => [
             'Prices quoted are exclusive of GST unless stated otherwise; GST will be charged as applicable.',
             'This quotation is valid for 30 days from the date of issue.',
@@ -72,8 +72,9 @@ return [
         'pan'         => 'EHXPS8451K',
         'state'       => 'Maharashtra',
         'state_code'  => '27',
-        'vendor_code' => '',
+        'vendor_code' => '393760',
         'logo'        => 'images/os-logo-small.png',
+        'invoice_wordmark' => ['images/oshin-logo-removebg.png', 'images/services-logo-removebg.png'],
         'stamp'       => 'images/os-stamp.png',
         'signatory'   => 'Authorised Signatory',
         'bank' => [
@@ -90,7 +91,8 @@ return [
             'accent'  => '#e19219',
         ],
         'numbering' => [
-            'invoice_prefix'   => 'OS/INV/',
+            'invoice_prefix'   => 'OS-B',
+            'monthly_invoice'  => true,
             'quotation_prefix' => 'OS/QTN/',
         ],
         'invoice_terms' => [
@@ -98,8 +100,8 @@ return [
             'No responsibility after delivery.',
             'Payment must be made within 15 days from the date of invoice.',
             'Subject to Nagpur jurisdiction.',
-            'We declare that this invoice shows the actual price of the goods/services described and that all particulars are true and correct.',
         ],
+        'invoice_declaration' => 'We declare that this invoice shows the actual price of the goods/services described and that all particulars are true and correct.',
         'quotation_terms' => [
             'Prices quoted are exclusive of GST unless stated otherwise; GST will be charged as applicable.',
             'This quotation is valid for 30 days from the date of issue.',

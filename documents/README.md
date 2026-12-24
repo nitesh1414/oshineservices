@@ -14,50 +14,51 @@ application keeps no record of the documents that were created.
 
 ## Requirements
 
-* PHP 7.4 or newer (8.x recommended) with the `mbstring`, `dom` and `gd`
-  extensions (standard on shared hosting).
-* Apache (`.htaccess` files protect the internal folders) or any web server
-  that can run PHP.
+* Use a supported 64-bit PHP 8.x release with mbstring, dom, iconv and gd.
+* Set max_input_vars to at least 1000 for 100-row documents.
+* Use HTTPS and deny web access to config, includes, templates, storage and
+  vendor. Enable the included Apache .htaccess rules or configure equivalent
+  restrictions in your server.
 * No database.
 
 The PDF engine (dompdf) ships in `vendor/`; no `composer install` is needed.
 
 ## Deploying
 
-Upload the whole repository (website + `documents/` folder) to the web root.
-Make sure `documents/storage/` is writable by PHP – it is only used for
-dompdf's font cache and temporary files, never for document data. If it is not
-writable the application still works, it simply renders a little slower.
+Deploy the site entry point, css, js, fonts, img and the documents application
+from a clean release. Include the bundled vendor tree and .htaccess files.
+Exclude Git metadata, local Test exports, tests, editor files and runtime caches.
+Give PHP write access to documents/storage for temporary files and font caches.
+
+Before release, run `php tests/documents.php` from the repository root.
+Run `composer audit --locked` and `composer check-platform-reqs` from documents.
+Test both organizations and PDF actions over HTTPS on staging.
+
+## Document rules
+
+All editable invoice fields, including PO number on proformas, are required.
+Complete an invoice prefix with an issued number and check it against your
+external register. The app does not reserve numbers. Entries allow 100 rows
+and 15 non-empty terms. Quantities allow three decimal places and rupee
+rates allow two. Each taxable line is limited to ₹9,000,000,000.
+
+The browser and PHP round each taxable line and its GST to the nearest paise,
+with half paise rounded up. CGST gets the first extra paise, then SGST gets
+the next across HSN/rate groups in entry order. The payable total rounds to
+the nearest rupee.
 
 ## Signing in and the admin password
 
 The **Admin** button on the website opens the sign-in popup. The password is
 verified on the server (`documents/login.php`), not in the browser.
 
-The password is configured in `documents/config/settings.php`:
+The admin password changes automatically at midnight on the first day of
+each month in India (Asia/Kolkata). Sign in again with the new password
+after the month changes. Both sign-in forms use the same server-side check
+and progressively delay failed attempts.
 
-```php
-'admin_password' => '1234',
-```
-
-`1234` is only the initial value – the dashboard shows a red notice until it
-has been changed. **Change it from the admin panel** (Dashboard → *Change
-password*, or `documents/password.php`): after confirming the current password
-the new one is written back to `settings.php` as a bcrypt `password_hash()`
-string, so the plain password is never stored. The dashboard also tells you
-whether the file is writable and whether the stored value is still plain text.
-
-Requirements / notes:
-
-* `documents/config/settings.php` must be writable by PHP for changes made in
-  the panel to be saved. If it is not, the page explains this and, after a
-  change attempt, shows the ready-made hash line you can paste into the file
-  manually.
-* **Forgot the password?** Edit `settings.php` on the server, set
-  `'admin_password'` to a temporary plain-text value, sign in with it and then
-  change it from the panel.
-* Failed attempts are slowed down progressively; the change-password form is
-  protected against cross-site request forgery.
+The password cannot be changed from the dashboard. PHP no longer needs
+write access to `documents/config/settings.php`.
 
 ## Editing organization details
 
@@ -73,7 +74,7 @@ documents/
 ├── index.php              dashboard / sign-in
 ├── login.php              sign-in handler for the website popup
 ├── logout.php
-├── password.php           change the admin password (writes the hash to config/settings.php)
+├── password.php           redirects old bookmarks to the dashboard
 ├── create_invoice.php     invoice form + PDF   (?id=1|2)
 ├── create_quote.php       quotation form + PDF (?id=1|2)
 ├── assets/                UI stylesheet and JavaScript
@@ -81,7 +82,7 @@ documents/
 ├── includes/              bootstrap, helpers, Document model, PDF streaming, controller
 ├── templates/
 │   ├── layout/            page shell
-│   ├── pages/             dashboard, login, password
+│   ├── pages/             dashboard, login
 │   ├── forms/             document entry form
 │   └── pdf/               invoice / quotation PDF templates
 ├── images/                logos and stamps used in the PDFs

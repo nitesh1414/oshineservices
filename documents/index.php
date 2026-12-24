@@ -2,7 +2,7 @@
 /**
  * Document generator dashboard.
  *  - Not signed in  → sign-in card
- *  - Signed in      → choose document type (Invoice / Quotation) and organization
+ *  - Signed in      → create an invoice or quotation for an organization
  */
 require __DIR__ . '/includes/bootstrap.php';
 
@@ -30,6 +30,7 @@ if (!is_logged_in()) {
     exit;
 }
 
-echo render_template('layout/header', ['pageTitle' => 'Dashboard', 'settings' => $settings]);
-echo render_template('pages/dashboard', ['settings' => $settings, 'organizations' => $organizations, 'notice' => $notice]);
-echo render_template('layout/footer', ['settings' => $settings]);
+$layout = ['pageTitle' => 'Dashboard', 'settings' => $settings, 'isDashboard' => true];
+echo render_template('layout/header', $layout);
+echo render_template('pages/dashboard', ['organizations' => $organizations, 'notice' => $notice]);
+echo render_template('layout/footer', $layout);

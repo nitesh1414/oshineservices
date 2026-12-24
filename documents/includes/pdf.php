@@ -5,7 +5,46 @@
  */
 
 use Dompdf\Dompdf;
+use Dompdf\FrameDecorator\AbstractFrameDecorator;
 use Dompdf\Options;
+
+/**
+ * After pagination, give unused room on the last page to the item list.
+ * Measuring the rendered block accounts for wrapped text and extra tax groups.
+ */
+function align_invoice_bottom(AbstractFrameDecorator $page): void
+{
+    if ($page->get_next_sibling()) {
+        return;
+    }
+    $items = $bottom = null;
+    foreach ($page->get_children() as $frame) {
+        $node = $frame->get_node();
+        if (!$node instanceof DOMElement) {
+            continue;
+        }
+        if ($node->getAttribute('class') === 'invoice-items') {
+            $items = $frame;
+        } elseif ($node->getAttribute('class') === 'invoice-bottom') {
+            $bottom = $frame;
+        }
+    }
+    if (!$bottom) {
+        return;
+    }
+
+    $box = $page->get_containing_block();
+    $space = $box['y'] + $box['h'] - $bottom->get_position('y') - $bottom->get_margin_height();
+    if ($space <= 0) {
+        return;
+    }
+
+    if ($items) {
+        $style = $items->get_style();
+        $style->set_used('height', $style->height + $space);
+    }
+    $bottom->move(0, $space);
+}
 
 /**
  * Render an HTML document to PDF and send it to the browser.
@@ -55,6 +94,9 @@ function stream_pdf(string $html, string $filename, bool $download = true, array
     $dompdf = new Dompdf($options);
     $dompdf->setPaper('A4', 'portrait');
     $dompdf->loadHtml($html, 'UTF-8');
+    if (!empty($meta['invoice'])) {
+        $dompdf->setCallbacks([['event' => 'begin_page_render', 'f' => 'align_invoice_bottom']]);
+    }
     $dompdf->render();
 
     // Page footer: page numbers on every page.
@@ -66,7 +108,9 @@ function stream_pdf(string $html, string $filename, bool $download = true, array
     if ($footer !== '') {
         $canvas->page_text(36, $h - 28, $footer, $font, 7, [0.45, 0.45, 0.45]);
     }
-    $canvas->page_text($w - 100, $h - 28, 'Page {PAGE_NUM} of {PAGE_COUNT}', $font, 7, [0.45, 0.45, 0.45]);
+    if (($meta['page_numbers'] ?? true) !== false) {
+        $canvas->page_text($w - 100, $h - 28, 'Page {PAGE_NUM} of {PAGE_COUNT}', $font, 7, [0.45, 0.45, 0.45]);
+    }
 
     foreach (['Title', 'Author', 'Subject', 'Keywords'] as $key) {
         if (!empty($meta[strtolower($key)])) {

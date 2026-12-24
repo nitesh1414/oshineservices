@@ -1,67 +1,69 @@
 <?php
 /**
- * Dashboard: pick a document type and an organization.
- * Variables: $settings, $organizations, $notice
+ * Organization shortcuts. Variables: $organizations, $notice
  */
-$types = [
-    ['label' => 'Invoice Generator',   'script' => 'create_invoice.php', 'blurb' => 'GST tax invoice with HSN/SAC summary, bank details and amount in words.', 'icon' => '&#8377;'],
-    ['label' => 'Quotation Generator', 'script' => 'create_quote.php',   'blurb' => 'Letter-style quotation with subject, validity, line items and terms.',     'icon' => '&#9998;'],
-];
 ?>
-<div class="page-head">
+<header class="dashboard-heading">
     <div>
-        <div class="crumbs">Dashboard</div>
-        <h1>What would you like to create?</h1>
+        <h1>Dashboard</h1>
+        <p>Choose an organization to create an invoice or quotation.</p>
     </div>
-    <span class="text-small text-muted">Select the document type, then the issuing organization.</span>
-</div>
+    <time datetime="<?= date('Y-m-d') ?>">
+        <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="3"/>
+            <path d="M7.5 3v4m9-4v4M3 10h18"/>
+        </svg>
+        <span><?= date('l, j F Y') ?></span>
+    </time>
+</header>
 
 <?php if (!empty($notice)): ?>
     <div class="alert alert-warning" role="alert"><?= e($notice) ?></div>
 <?php endif; ?>
 
-<?php if (admin_password_is_default()): ?>
-    <div class="alert alert-danger alert-default-password d-flex flex-wrap align-items-center justify-content-between gap-2" role="alert">
-        <span><strong>Security notice:</strong> the admin panel still uses the default password. Please set your own password before using the generator.</span>
-        <a class="btn btn-danger btn-sm" href="password.php">Change password now</a>
-    </div>
-<?php endif; ?>
+<div class="organization-grid">
+    <?php foreach ($organizations as $id => $org): ?>
+        <section class="org-card" aria-labelledby="org-<?= (int) $id ?>" style="--card-accent: <?= e($org['theme']['accent']) ?>">
+            <div class="org-cover" aria-hidden="true"></div>
+            <?php if (!empty($org['logo'])): ?>
+                <div class="org-mark"><img src="<?= e($org['logo']) ?>" alt=""></div>
+            <?php endif; ?>
 
-<?php foreach ($types as $type): ?>
-    <section class="type-section">
-        <h2><span class="ico"><?= $type['icon'] ?></span><?= e($type['label']) ?></h2>
-        <p class="text-small text-muted mb-3"><?= e($type['blurb']) ?></p>
-        <div class="row g-3">
-            <?php foreach ($organizations as $id => $org): ?>
-                <div class="col-md-6">
-                    <a class="org-card" href="<?= e($type['script']) ?>?id=<?= (int) $id ?>" style="--card-accent: <?= e($org['theme']['accent']) ?>;">
-                        <span class="logo"><?php if (!empty($org['logo'])): ?><img src="<?= e($org['logo']) ?>" alt=""><?php endif; ?></span>
-                        <span>
-                            <h3><?= e($org['name']) ?></h3>
-                            <p>GSTIN <?= e($org['gstin']) ?><?= (string) $org['vendor_code'] !== '' ? ' · BPCL Vendor Code ' . e($org['vendor_code']) : '' ?></p>
-                        </span>
-                        <span class="go">Create &rarr;</span>
-                    </a>
+            <h2 id="org-<?= (int) $id ?>"><?= e($org['name']) ?></h2>
+            <dl class="org-details">
+                <div>
+                    <dt>GSTIN</dt>
+                    <dd><?= e($org['gstin']) ?></dd>
                 </div>
-            <?php endforeach; ?>
-        </div>
-    </section>
-<?php endforeach; ?>
+                <?php if ((string) $org['vendor_code'] !== ''): ?>
+                    <div>
+                        <dt>BPCL vendor code</dt>
+                        <dd><?= e($org['vendor_code']) ?></dd>
+                    </div>
+                <?php endif; ?>
+            </dl>
 
-<div class="docs-card">
-    <div class="docs-card-body d-flex flex-wrap align-items-center justify-content-between gap-3">
-        <div class="text-small">
-            <strong class="text-dark">Admin password</strong><br>
-            <span class="text-muted">Stored in <code>documents/config/settings.php</code> as a secure hash. Change it whenever needed.</span>
-        </div>
-        <a class="btn btn-outline-secondary btn-sm" href="password.php">Change password</a>
-    </div>
+            <div class="org-actions">
+                <a href="create_invoice.php?id=<?= (int) $id ?>">
+                    <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M5 21V3l3.5 2L12 3l3.5 2L19 3v18l-3.5-2-3.5 2-3.5-2Z M9 10h6m-6 4h4"/>
+                    </svg>
+                    New invoice<span class="visually-hidden"> for <?= e($org['name']) ?></span>
+                </a>
+                <a href="create_quote.php?id=<?= (int) $id ?>">
+                    <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2M7 8h6m-6 4h3M20.5 10.5a2.12 2.12 0 0 1 0 3L14 20l-4 1 1-4 6.5-6.5a2.12 2.12 0 0 1 3 0ZM16.5 11.5l3 3"/>
+                    </svg>
+                    New quotation<span class="visually-hidden"> for <?= e($org['name']) ?></span>
+                </a>
+            </div>
+        </section>
+    <?php endforeach; ?>
 </div>
 
-<div class="docs-card">
-    <div class="docs-card-body text-small text-muted">
-        <strong class="text-dark">How it works:</strong> fill in the document details, add line items and click <em>Download PDF</em>.
-        The document is rendered on the server and immediately downloaded to your computer &mdash; no invoice or quotation data is stored anywhere.
-        Keep your own record of issued numbers.
-    </div>
-</div>
+<p class="dashboard-note">
+    <svg class="dash-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5ZM8.5 12l2.5 2.5 4.5-5"/>
+    </svg>
+    PDFs download to your device. We don’t store them, so keep a record of issued numbers.
+</p>
