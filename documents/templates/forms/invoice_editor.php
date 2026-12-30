@@ -26,7 +26,7 @@ foreach ($organizations as $id => $profile) {
         <div>
             <a href="index.php" class="invoice-back">Dashboard</a>
             <strong>Invoice editor</strong>
-            <span>Only PO No. and Round Off are optional.</span>
+            <span>PO No., SOR No., Round Off and company seal are optional.</span>
         </div>
         <div class="invoice-toolbar-actions">
             <label for="organizationSwitcher">Organization</label>
@@ -122,7 +122,7 @@ foreach ($organizations as $id => $profile) {
             <section class="invoice-subject-grid">
                 <strong>Subject</strong>
                 <label><span>work -</span><input class="<?= $err('subject') ?>" name="subject" autocapitalize="off" maxlength="200" id="subject" value="<?= e($doc->subject) ?>" required placeholder="Description of work"></label>
-                <label><span>for -</span><input required name="work_for" autocapitalize="off" maxlength="160" value="<?= e($doc->work_for) ?>" placeholder="Location / site"></label>
+                <label><span>at -</span><input required name="work_for" autocapitalize="off" maxlength="160" value="<?= e($doc->work_for) ?>" placeholder="Location / site"></label>
             </section>
 
             <section class="invoice-items-section">
@@ -163,7 +163,7 @@ foreach ($organizations as $id => $profile) {
                                 Round Off
                             </label>
                         </dt>
-                        <dd id="sumRound">0.00</dd>
+                        <dd id="sumRound">0.0</dd>
                         <dt class="final">Final Amount</dt><dd class="final" id="sumPayable" aria-live="polite">₹ 0.00</dd>
                     </dl>
                 </div>
@@ -179,7 +179,12 @@ foreach ($organizations as $id => $profile) {
                     <textarea required name="declaration" id="declaration" rows="2" aria-label="Declaration" placeholder="Declaration"><?= e($doc->declaration) ?></textarea>
                     <strong>THANK YOU FOR YOUR BUSINESS!</strong>
                 </div>
-                <div class="invoice-signature-preview"><img id="editorOrgStamp" src="<?= e($org['stamp']) ?>" alt="Organization stamp"><span id="editorOrgSignatory"><?= e($org['signatory']) ?></span></div>
+                <div class="invoice-signature-preview">
+                    <input type="checkbox" name="include_seal" id="includeSeal" value="1"<?= $doc->include_seal ? ' checked' : '' ?>>
+                    <label for="includeSeal">Include company seal</label>
+                    <img id="editorOrgStamp" src="<?= e($org['stamp']) ?>" alt="Organization stamp">
+                    <span id="editorOrgSignatory"><?= e($org['signatory']) ?></span>
+                </div>
             </section>
         </article>
     </form>

@@ -14,7 +14,9 @@ table { width: 100%; border-collapse: collapse; }
 .address { margin: 4pt 0; }
 .org-meta td { width: 50%; padding: 2pt 0; vertical-align: middle; word-wrap: break-word; }
 .org-meta em { color: <?= $red ?>; font-style: normal; }
-.top .doc-meta { width: 26%; padding: 0; border-left: .7pt solid #222; }
+.top .doc-meta, .parties th:nth-child(3) { width: 26%; }
+.top .doc-meta { padding: 0; }
+.top .doc-meta, .parties th:last-child, .parties .tax-party { border-left: .7pt solid #222; }
 .doc-meta div { padding: 4pt 7pt; border-bottom: .6pt solid #7598c0; text-align: right; font-weight: bold; }
 .doc-meta div:last-child { border: 0; }
 .doc-meta b { display: block; margin-top: 1pt; font-size: 8.4pt; }
@@ -23,8 +25,7 @@ table { width: 100%; border-collapse: collapse; }
 
 .parties th { padding: 4pt 9pt; border-right: .6pt solid #222; border-bottom: .6pt solid #222; text-align: left; }
 .parties th:nth-child(1) { width: 39%; }
-.parties th:nth-child(2) { width: 32%; }
-.parties th:nth-child(3) { width: 29%; }
+.parties th:nth-child(2) { width: 35%; }
 .parties td { padding: 6pt 9pt; border-right: .6pt solid #7598c0; vertical-align: top; font-size: 7.4pt; font-weight: bold; }
 .parties td:last-child { border-right: 0; text-align: center; vertical-align: middle; }
 .parties strong { display: block; margin-bottom: 4pt; font-size: 8.4pt; }
@@ -60,6 +61,7 @@ table { width: 100%; border-collapse: collapse; }
 .bank th, .bank td { padding: 1.5pt 7pt; }
 .bank th { width: 52%; text-align: right; }
 .bank td { text-align: left; font-weight: bold; }
+.summary .totals { vertical-align: bottom; }
 .totals table th, .totals table td { padding: 3.8pt 8pt; border-bottom: .6pt solid #7598c0; text-align: right; }
 .totals table th { width: 50%; border-right: .6pt solid #7598c0; }
 .totals table td { font-weight: bold; }
@@ -73,8 +75,9 @@ table { width: 100%; border-collapse: collapse; }
 .terms .declaration { margin-top: 5pt; }
 .terms strong { display: block; margin-top: 6pt; font-size: 11pt; }
 .sign { width: 25%; text-align: center; font-weight: bold; }
+.sign .seal { height: 70pt; }
 .sign img { height: 70pt; width: auto; }
-.sign div { border-top: .6pt solid #7598c0; padding-top: 2pt; }
+.sign .seal + div { border-top: .6pt solid #7598c0; padding-top: 2pt; }
 
 <?php if ($compact): ?>
 /* Leave more space for item descriptions and separate HSN/SAC groups. */

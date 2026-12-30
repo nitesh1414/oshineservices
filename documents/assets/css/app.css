@@ -249,7 +249,7 @@ html { scroll-behavior: smooth; }
 .invoice-paper .invoice-field-error { border-color: #dc3545 !important; background: #fff0f0 !important; }
 .invoice-title-select { text-align: center; margin-bottom: 10px; }
 .invoice-title-select select { width: auto; color: var(--invoice-red); font-size: 16px; font-weight: 800; text-align: center; border: 0; background: transparent; appearance: none; cursor: pointer; }
-.invoice-top-grid { display: grid; grid-template-columns: 1fr 175px; border: 1px solid #292929; }
+.invoice-top-grid { display: grid; grid-template-columns: 1fr 26%; border: 1px solid #292929; }
 .invoice-org-block { min-height: 105px; padding: 8px 14px 6px; }
 .invoice-org-brand { display: flex; align-items: center; gap: 8px; }
 .invoice-org-brand[hidden] { display: none; }
@@ -259,7 +259,7 @@ html { scroll-behavior: smooth; }
 .invoice-org-meta { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 5px 12px; margin-top: 6px; font-weight: 600; }
 .invoice-vendor { display: flex; align-items: center; gap: 5px; }
 .invoice-vendor input { flex: 1; min-width: 0; padding: 4px; color: var(--invoice-red); }
-.invoice-number-block { border-left: 1px solid #2a2a2a; }
+.invoice-number-block, .invoice-tax-party { border-left: 1px solid #2a2a2a; }
 .invoice-number-block > label, .invoice-date { display: block; padding: 5px 7px; border-bottom: 1px solid #7297c4; text-align: right; font-weight: 700; }
 .invoice-date-controls { display: flex; align-items: center; position: relative; }
 .invoice-date-controls button { padding: 0 2px; border: 0; color: inherit; background: transparent; }
@@ -267,14 +267,14 @@ html { scroll-behavior: smooth; }
 .invoice-paper-form.was-validated .invoice-paper :invalid { border-color: #dc3545; background: #fff0f0; }
 .invoice-number-block label:last-child { border-bottom: 0; }
 .invoice-number-block input { display: block; width: 100%; padding: 1px 3px; text-align: right; font-weight: 800; }
-.invoice-party-grid { display: grid; grid-template-columns: 38% 30% 32%; border: 1px solid #7297c4; border-top: 0; }
-.invoice-party-box, .invoice-tax-party { min-height: 95px; border-right: 1px solid #7297c4; }
-.invoice-party-grid > :last-child { border-right: 0; }
+.invoice-party-grid { display: grid; grid-template-columns: 39% 1fr 26%; border: 1px solid #7297c4; border-top: 0; }
+.invoice-party-box, .invoice-tax-party { min-height: 95px; }
+.invoice-party-box:first-child { border-right: 1px solid #7297c4; }
 .invoice-party-box h2 { margin: 0; padding: 4px 14px; color: var(--invoice-blue); font-size: 11px; font-weight: 800; border-bottom: 1px solid #333; }
 .invoice-party-box input, .invoice-party-box textarea { display: block; width: calc(100% - 22px); margin: 4px 11px 0; padding: 2px 4px; font-weight: 700; resize: none; }
 .invoice-party-box textarea { font-size: 9.5px; }
 .invoice-tax-party { display: flex; flex-direction: column; justify-content: center; padding: 7px; gap: 6px; font-size: 10px; font-weight: 700; }
-.invoice-tax-party label { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 3px; white-space: nowrap; }
+.invoice-tax-party label { display: grid; grid-template-columns: 1fr; align-items: center; gap: 3px; white-space: nowrap; }
 .invoice-tax-party input { min-width: 0; width: 100%; padding: 2px; font-weight: 700; }
 .invoice-subject-grid { display: grid; grid-template-columns: 74px 1fr; border: 1px solid #7297c4; margin-top: 6px; }
 .invoice-subject-grid > strong { grid-row: 1 / span 2; display: flex; align-items: center; justify-content: center; border-right: 1px solid #7297c4; }
@@ -284,12 +284,25 @@ html { scroll-behavior: smooth; }
 .invoice-subject-grid input { width: calc(100% - 8px); padding: 3px; color: var(--invoice-red); font-weight: 800; text-align: left; }
 .invoice-add-item:disabled { opacity: .6; cursor: not-allowed; }
 .invoice-items-section { position: relative; padding-bottom: 44px; min-height: 430px; margin-top: 6px; border: 1px solid #222; }
-.invoice-items-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.invoice-items-table { width: 100%; border-collapse: collapse; }
 .invoice-items-table th { height: 26px; padding: 4px 3px; border-right: 1px solid #222; border-bottom: 1px solid #222; color: var(--invoice-blue); background: #fff; text-align: center; font-size: 10px; font-weight: 500; }
-.invoice-items-table th:nth-child(1) { width: 76px; }.invoice-items-table th:nth-child(2) { width: 65px; }.invoice-items-table th:nth-child(3) { width: auto; }.invoice-items-table th:nth-child(4) { width: 82px; }.invoice-items-table th:nth-child(5) { width: 82px; }.invoice-items-table th:nth-child(6) { width: 78px; }.invoice-items-table th:nth-child(7) { width: 130px; }.invoice-items-table th:nth-child(8) { width: 24px; border-right: 0; }
+.invoice-items-table th:nth-child(1) { width: 76px; }.invoice-items-table th:nth-child(3) { width: auto; }.invoice-items-table th:nth-child(4) { width: 82px; }.invoice-items-table th:nth-child(5) { width: 58px; }.invoice-items-table th:nth-child(6) { width: 62px; }.invoice-items-table th:nth-child(7) { width: 106px; }.invoice-items-table th:nth-child(8) { width: 24px; border-right: 0; }
 .invoice-items-table td { padding: 8px 3px 4px; vertical-align: top; text-align: center; }
 .invoice-items-table input, .invoice-items-table textarea, .invoice-items-table select { width: 100%; padding: 4px 3px; border-color: transparent; text-align: center; font-weight: 700; resize: vertical; }
+/* Let the description absorb spare space while SOR fits the widest selection. */
+.invoice-items-table input, .invoice-items-table textarea { width: 0; min-width: 100%; }
 .invoice-items-table textarea { text-align: left; }
+.invoice-items-table th:nth-child(2), .items-table .sor-heading { width: 1%; white-space: nowrap; }
+.invoice-items-table .f-sor, .items-table .f-sor { width: auto; field-sizing: content; }
+.items-table .f-sor { padding-right: 2rem; }
+.invoice-items-table .f-custom-sor, .items-table .f-custom-sor {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    margin-top: 4px;
+    border: 1px solid #95b6d6;
+}
+.f-custom-sor[hidden] { display: none !important; }
 .invoice-items-table th:nth-child(3) { text-align: left; padding-left: 7px; }
 .invoice-paper .f-hsn, .invoice-vendor input { background: #f3f9ff; border: 1px solid #95b6d6; }
 .invoice-items-table .c-taxable { display: block; padding: 5px 2px; text-align: right; font-weight: 700; }
@@ -312,11 +325,12 @@ html { scroll-behavior: smooth; }
 .invoice-bank-box dt, .invoice-bank-box dd, .invoice-totals-box dt, .invoice-totals-box dd { margin: 0; padding: 3px 6px; font-weight: 700; }
 .invoice-bank-box dt { text-align: right; }.invoice-bank-box dd { text-align: left; }
 .invoice-totals-box dt, .invoice-totals-box dd { border-bottom: 1px solid #7297c4; }
+.invoice-totals-box dl { height: 100%; }
 .invoice-totals-box dd { text-align: right; }
 .invoice-round-off { display: flex; align-items: center; gap: 6px; cursor: pointer; }
 .invoice-round-off input { accent-color: var(--invoice-blue); cursor: pointer; }
 .invoice-round-off input:focus-visible { outline: 2px solid var(--invoice-blue); outline-offset: 2px; }
-.invoice-totals-box .final { border-bottom: 0; font-size: 12px; }
+.invoice-totals-box .final { align-self: end; border-bottom: 0; font-size: 12px; }
 /* Use the PDF footer's typeface and proportions before applying editor zoom. */
 @font-face {
     font-family: "Invoice DejaVu";
@@ -348,6 +362,7 @@ html { scroll-behavior: smooth; }
 .invoice-footer-grid #declaration { margin-top: 3pt; }
 .invoice-footer-text strong { display: block; margin-top: 5pt; font-size: 11pt; }
 .invoice-signature-preview { text-align: center; }
+#includeSeal:not(:checked) ~ img { visibility: hidden; }
 .invoice-signature-preview img { display: block; width: auto; height: 70pt; margin: auto; }
 .invoice-signature-preview span { display: block; border-top: .6pt solid #7598c0; padding-top: 2pt; }
 
@@ -367,6 +382,6 @@ html { scroll-behavior: smooth; }
     .invoice-paper { width: 190mm; padding-inline: 5mm; }
 }
 @media print {
-    .invoice-editor-toolbar, .invoice-error-summary, .invoice-add-item, .invoice-items-table .btn-remove, .docs-nav, .docs-footer { display: none !important; }
+    #includeSeal, label[for="includeSeal"], .invoice-editor-toolbar, .invoice-error-summary, .invoice-add-item, .invoice-items-table .btn-remove, .docs-nav, .docs-footer { display: none !important; }
     .invoice-paper { margin: 0; box-shadow: none; }
 }

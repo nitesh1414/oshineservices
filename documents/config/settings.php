@@ -20,6 +20,7 @@ return [
     'default_unit'     => 'Nos',
     'gst_rates'        => [0, 5, 12, 18, 28],
     'units'            => ['Nos', 'M2', 'FT2', 'EA', 'LS', 'Kg', 'Ltr', 'Lot'],
+    'sor_options'      => require __DIR__ . '/sor.php',
     'quotation_validity_days' => 30,
 
     // PDF layout

@@ -32,18 +32,16 @@ $compact = count($doc->items) + count($doc->hsn_summary) > 7;
 </td><td class="doc-meta">
     <div><span>Invoice no.</span><b class="invoice-number<?= mb_strlen($doc->number) > 28 ? ' long' : '' ?>"><?= e($doc->number) ?></b></div>
     <div><span>Invoice Date</span><b><?= e($doc->invoiceDateLabel()) ?></b></div>
-    <?php if ($doc->po_number !== ''): ?>
-        <div><span>PO No.</span><b><?= e($doc->po_number) ?></b></div>
-    <?php endif; ?>
+    <div><span>PO No.</span><b><?= e($doc->po_number) ?></b></div>
 </td></tr></table>
 <table class="parties frame joined"><tr class="party-head"><th>Bill To</th><th>Copy To</th><th></th></tr><tr>
     <td><strong><?= e($c['name']) ?></strong><div><?= $c['address'] !== '' ? nl2br_e($c['address']) : '&mdash;' ?></div></td>
     <td><?php if ($copy['attention'] !== ''): ?><strong><?= e($copy['attention']) ?></strong><?php endif; ?><div><?= e($copy['name']) ?></div><div><?= $copy['address'] !== '' ? nl2br_e($copy['address']) : '' ?></div></td>
-    <td class="tax-party"><b>Place of supply:</b> <?= e($c['place_of_supply']) ?><br><br><b>BPCL GSTIN:</b> <?= e($c['gstin']) ?><br><br><b>BPCL PAN:</b> <?= e($c['pan']) ?></td>
+    <td class="tax-party"><b>Place of supply:</b><br><?= e($c['place_of_supply']) ?><br><br><b>BPCL GSTIN:</b> <?= e($c['gstin']) ?><br><br><b>BPCL PAN:</b> <?= e($c['pan']) ?></td>
 </tr></table>
 <table class="subject frame gap">
     <tr><th rowspan="2">Subject</th><td class="label">work -</td><td><?= e($doc->subject) ?></td></tr>
-    <tr><td class="label">for -</td><td><?= e($doc->work_for) ?></td></tr>
+    <tr><td class="label">at -</td><td><?= e($doc->work_for) ?></td></tr>
 </table>
 <div class="invoice-items">
 <table class="items"><thead><tr><th>HSN/SAC No.</th><th>SOR No.</th><th class="desc">Item Description</th><th>Rate</th><th>Unit</th><th>Quantity</th><th>Taxable Amount</th></tr></thead><tbody>
@@ -58,9 +56,7 @@ $compact = count($doc->items) + count($doc->hsn_summary) > 7;
 <td class="totals"><table>
     <tr><th>Total Taxable Amount</th><td><?= e(money($t['subtotal'])) ?></td></tr>
     <tr><th>Total Tax Amount</th><td><?= e(money($t['tax'])) ?></td></tr>
-    <?php if ($doc->apply_round_off): ?>
-        <tr><th>Round Off</th><td><?= e(money($t['round_off'])) ?></td></tr>
-    <?php endif; ?>
+    <tr><th>Round Off</th><td><?= e($doc->apply_round_off ? money($t['round_off']) : $settings['currency_symbol'] . ' 0.0') ?></td></tr>
     <tr class="final"><th>Final Amount</th><td><?= e(money($t['payable'])) ?></td></tr>
 </table></td></tr></table>
 <table class="footer-block"><tr>
@@ -74,7 +70,9 @@ $compact = count($doc->items) + count($doc->hsn_summary) > 7;
         <strong>THANK YOU FOR YOUR BUSINESS!</strong>
     </td>
     <td class="sign">
-        <?php if ($stamp !== ''): ?><img src="<?= $stamp ?>" alt=""><?php endif; ?>
+        <div class="seal">
+            <?php if ($doc->include_seal && $stamp !== ''): ?><img src="<?= $stamp ?>" alt=""><?php endif; ?>
+        </div>
         <div><?= e($org['signatory']) ?></div>
     </td>
 </tr></table>

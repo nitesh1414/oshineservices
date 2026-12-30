@@ -73,6 +73,9 @@
     function removeRow(tr) {
         if (rows().length <= 1) {
             // keep one row – just clear it
+            tr.querySelector('.f-sor').selectedIndex = 0;
+            tr.querySelector('.f-custom-sor').hidden = false;
+            tr.querySelector('.f-unit').value = template.content.querySelector('.f-unit').value;
             tr.querySelectorAll('input, textarea').forEach(function (el) {
                 if (el.classList.contains('f-qty')) { el.value = '1'; } else { el.value = ''; }
             });
@@ -129,7 +132,9 @@
         setText('sumSgst', formatINR(igst ? 0 : sgst));
         setText('sumIgst', formatINR(igst ? tax : 0));
         setText('sumTotal', formatINR(grand));
-        setText('sumRound', (roundOff > 0 ? '+' : (roundOff < 0 ? '-' : '')) + formatINR(Math.abs(roundOff)));
+        setText('sumRound', applyRoundOff && !applyRoundOff.checked
+            ? '0.0'
+            : (roundOff > 0 ? '+' : (roundOff < 0 ? '-' : '')) + formatINR(Math.abs(roundOff)));
         setText('sumPayable', currency + ' ' + formatINR(payable));
         setText('invoiceSubtotal', currency + ' ' + formatINR(subtotal));
         setText('invoiceTaxTotal', currency + ' ' + formatINR(tax));
@@ -187,7 +192,29 @@
         if (e.target.classList.contains('f-hsn')) { e.target.value = e.target.value.replace(/\D/g, ''); }
         recalc();
     });
-    body.addEventListener('change', recalc);
+    body.addEventListener('change', function (e) {
+        var select = e.target;
+        if (select.matches('.f-sor')) {
+            // One submitted field per row keeps blank and listed SORs aligned.
+            var sor = select.closest('td').querySelector('.f-custom-sor');
+            sor.hidden = select.value !== '';
+            sor.value = select.value;
+            if (!select.value) { recalc(); return; }
+            // The two flex options submit the same number but have different descriptions.
+            var option = select.selectedOptions[0].dataset;
+            var row = select.closest('tr');
+            var description = row.querySelector('.f-desc');
+            description.value = option.description;
+            row.querySelector('.f-unit').value = option.unit;
+            row.querySelector('.f-rate').value = option.rate;
+            if (select.value === 'Non SOR') {
+                row.querySelector('.f-qty').value = '';
+            }
+            autosize(description);
+            validateText(description);
+        }
+        recalc();
+    });
 
     // Enter inside a row moves to the next field (never submits accidentally); on the last field it adds a row.
     body.addEventListener('keydown', function (e) {
@@ -195,7 +222,7 @@
         if (e.target.matches('input, select, textarea')) {
             e.preventDefault();
             var tr = e.target.closest('tr');
-            var fields = Array.prototype.slice.call(tr.querySelectorAll('input, select, textarea'));
+            var fields = Array.prototype.slice.call(tr.querySelectorAll('input:not([hidden]), select, textarea'));
             var idx = fields.indexOf(e.target);
             if (idx >= 0 && idx < fields.length - 1) {
                 fields[idx + 1].focus();

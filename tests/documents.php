@@ -49,6 +49,7 @@ $input = [
 ];
 foreach ($organizations as $org) {
     $invoice = Document::defaults(Document::TYPE_INVOICE, $org, $settings);
+    check($invoice->include_seal, 'New invoices should include the company seal by default');
     check($invoice->number === '' && !$invoice->apply_round_off, 'New invoice must start blank and unrounded');
     $quotation = Document::defaults(Document::TYPE_QUOTATION, $org, $settings);
     check(strpos($quotation->number, $org['numbering']['quotation_prefix']) === 0, 'Missing quotation prefix');
@@ -56,6 +57,8 @@ foreach ($organizations as $org) {
 foreach (['INVOICE', 'PROFORMA INVOICE'] as $title) {
     $form = array_replace($input, ['invoice_title' => $title]);
     $exact = build($form);
+    check(!$exact->include_seal, "$title ignored an unchecked company seal");
+    check(build($form + ['include_seal' => '1'])->include_seal, "$title lost the selected company seal");
     check($exact->isValid(), "$title rejected without PO");
     check(build($form + ['po_number' => '  '])->isValid(), "$title rejected a blank PO");
     check(build($form + ['po_number' => 'PO-01'])->po_number === 'PO-01', "$title lost a supplied PO");
@@ -70,6 +73,12 @@ foreach (['INVOICE', 'PROFORMA INVOICE'] as $title) {
         $missing = $form;
         unset($missing[$field]);
         check(!build($missing)->isValid(), "$title accepted missing $field");
+        if ($field === 'sor') {
+            $custom = build(array_replace($form, ['sor' => ['']]));
+            check($custom->isValid() && $custom->items[0]['sor'] === '', "$title rejected a custom item");
+            check($custom->totals === $exact->totals, "$title changed totals for a custom item");
+            continue;
+        }
         foreach (is_array($value) ? array_keys($value) : [null] as $key) {
             $blank = $form;
             if ($key === null) {
@@ -92,6 +101,9 @@ foreach (['invoice', 'quotation'] as $type) {
     foreach (['description', 'hsn', 'sor', 'qty', 'unit', 'rate', 'gst_rate'] as $field) {
         $rows[$field] = array_fill(0, 2, $input[$field][0]);
     }
+    $rows['sor'] = ['', 'CUSTOM-01'];
+    $mixed = build($rows, $type);
+    check($mixed->isValid() && array_column($mixed->items, 'sor') === $rows['sor'], "$type lost custom SOR values");
     $rows['qty'] = ['1', '1'];
     $rows['rate'] = ['10.50', '10.50'];
     $rows['hsn'] = ['9901', '9902'];

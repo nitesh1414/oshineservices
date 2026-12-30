@@ -181,7 +181,7 @@ foreach ($errors as $key => $message) {
                         <th class="sr">#</th>
                         <th style="min-width:280px">Item Description <span class="text-danger">*</span></th>
                         <th style="width:110px">HSN/SAC</th>
-                        <th style="width:100px">SOR No.</th>
+                        <th class="sor-heading">SOR No.</th>
                         <th style="width:90px" class="num">Qty <span class="text-danger">*</span></th>
                         <th style="width:100px">Unit</th>
                         <th style="width:120px" class="num">Rate (<?= e($settings['currency_symbol']) ?>) <span class="text-danger">*</span></th>

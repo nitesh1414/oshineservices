@@ -32,6 +32,7 @@ final class Document
     public $declaration = '';
     public $po_number   = '';   // invoice only
     public $apply_round_off = false;
+    public $include_seal = true;
     public $subject     = '';   // quotation only
     public $work_for    = '';   // invoice subject/location line
     public $reference   = '';   // quotation only
@@ -120,6 +121,7 @@ final class Document
             // Keep the model in ISO format and validate the actual calendar date below.
             $doc->date = preg_replace('/^(\d{2})-(\d{2})-(\d{4})$/', '$3-$2-$1', $doc->date);
             $doc->vendor_code = mb_substr(post_string($post, 'vendor_code'), 0, 30);
+            $doc->include_seal = post_string($post, 'include_seal') === '1';
             $doc->apply_round_off = post_string($post, 'apply_round_off') === '1';
             $doc->declaration = post_string($post, 'declaration');
         }
@@ -293,9 +295,6 @@ final class Document
             if ($this->isInvoice()) {
                 if ($item['hsn'] === '') {
                     $this->errors["items.$index.hsn"] = "Row $row: HSN/SAC is required.";
-                }
-                if (!preg_match('/\S/u', $item['sor'])) {
-                    $this->errors["items.$index.sor"] = "Row $row: SOR number is required.";
                 }
                 if (!in_array($item['unit'], $this->settings['units'] ?? ['Nos'], true)) {
                     $this->errors["items.$index.unit"] = "Row $row: select a unit.";

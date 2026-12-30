@@ -27,7 +27,7 @@ $darkDashboard = $isDashboard && ($currentTime < $lightAt || $currentTime >= $da
         <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
     <?php endif; ?>
     <link href="<?= e(asset_url('css/bootstrap.min.css')) ?>" rel="stylesheet">
-    <link href="assets/css/app.css?v=11" rel="stylesheet">
+    <link href="assets/css/app.css?v=16" rel="stylesheet">
     <?php if ($isDashboard): ?>
         <link href="assets/css/dashboard.css?v=2" rel="stylesheet">
         <script defer src="assets/js/dashboard.js?v=2"
