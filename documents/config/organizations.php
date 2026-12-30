@@ -41,7 +41,6 @@ return [
             'accent'  => '#40289f',   // form UI accent
         ],
         'numbering' => [
-            'invoice_prefix'   => 'FE/INV/',
             'quotation_prefix' => 'FE/QTN/',
         ],
         'invoice_terms' => [
@@ -91,8 +90,6 @@ return [
             'accent'  => '#e19219',
         ],
         'numbering' => [
-            'invoice_prefix'   => 'OS-B',
-            'monthly_invoice'  => true,
             'quotation_prefix' => 'OS/QTN/',
         ],
         'invoice_terms' => [

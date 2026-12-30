@@ -75,4 +75,4 @@ echo render_template($formTemplate, [
     'errors'     => $errors,
     'formAction' => $formAction,
 ]);
-echo render_template('layout/footer', ['settings' => $settings, 'scripts' => ['assets/js/app.js?v=6']]);
+echo render_template('layout/footer', ['settings' => $settings, 'scripts' => ['assets/js/app.js?v=7']]);

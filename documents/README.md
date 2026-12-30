@@ -36,16 +36,18 @@ Test both organizations and PDF actions over HTTPS on staging.
 
 ## Document rules
 
-All editable invoice fields, including PO number on proformas, are required.
-Complete an invoice prefix with an issued number and check it against your
-external register. The app does not reserve numbers. Entries allow 100 rows
+For invoices and proformas, enter the full invoice number from your register.
+The field starts blank and is required. The app does not reserve numbers.
+The PO number is optional and is omitted from the PDF when blank. Entries allow 100 rows
 and 15 non-empty terms. Quantities allow three decimal places and rupee
 rates allow two. Each taxable line is limited to ₹9,000,000,000.
 
 The browser and PHP round each taxable line and its GST to the nearest paise,
 with half paise rounded up. CGST gets the first extra paise, then SGST gets
-the next across HSN/rate groups in entry order. The payable total rounds to
-the nearest rupee.
+the next across HSN/rate groups in entry order. Invoice and proforma totals
+keep paise by default. Select **Round Off** to round the final amount to the
+nearest rupee and show the adjustment on the PDF. Quotations always round
+to the nearest rupee.
 
 ## Signing in and the admin password
 
@@ -62,7 +64,7 @@ write access to `documents/config/settings.php`.
 
 ## Editing organization details
 
-All names, addresses, GSTIN/PAN, bank accounts, colours, numbering prefixes and
+All names, addresses, GSTIN/PAN, bank accounts, colours, quotation prefixes and
 default terms live in `documents/config/organizations.php`. Global options such
 as GST rates, units, quotation validity and document titles are in
 `documents/config/settings.php`.

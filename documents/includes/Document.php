@@ -31,6 +31,7 @@ final class Document
     public $vendor_code = '';
     public $declaration = '';
     public $po_number   = '';   // invoice only
+    public $apply_round_off = false;
     public $subject     = '';   // quotation only
     public $work_for    = '';   // invoice subject/location line
     public $reference   = '';   // quotation only
@@ -68,6 +69,7 @@ final class Document
         $this->type     = $type;
         $this->org      = $org;
         $this->settings = $settings;
+        $this->apply_round_off = $this->isQuotation();
         $this->vendor_code = (string) ($org['vendor_code'] ?? '');
     }
 
@@ -84,9 +86,9 @@ final class Document
         $today = new DateTime('today');
 
         $doc->date   = $today->format('Y-m-d');
-        $doc->number = self::suggestedNumber($type, $org, $today);
 
         if ($type === self::TYPE_QUOTATION) {
+            $doc->number      = self::quotationPrefix($org, $today);
             $validity         = (int) ($settings['quotation_validity_days'] ?? 30);
             $doc->valid_until = (clone $today)->modify('+' . $validity . ' days')->format('Y-m-d');
             $doc->customer    = array_merge($doc->customer, $settings['quotation_customer'] ?? []);
@@ -118,6 +120,7 @@ final class Document
             // Keep the model in ISO format and validate the actual calendar date below.
             $doc->date = preg_replace('/^(\d{2})-(\d{2})-(\d{4})$/', '$3-$2-$1', $doc->date);
             $doc->vendor_code = mb_substr(post_string($post, 'vendor_code'), 0, 30);
+            $doc->apply_round_off = post_string($post, 'apply_round_off') === '1';
             $doc->declaration = post_string($post, 'declaration');
         }
         $doc->po_number   = mb_substr(post_string($post, 'po_number'), 0, 60);
@@ -216,7 +219,7 @@ final class Document
         if (!preg_match('/\S/u', $this->number)) {
             $this->errors['number'] = $label . ' number is required.';
         } elseif ($this->isInvoice() && substr($this->number, -1) === '/') {
-            $this->errors['number'] = 'Complete the invoice number after the prefix.';
+            $this->errors['number'] = 'Enter a complete invoice number.';
         }
 
         if (!self::isValidDate($this->date)) {
@@ -243,7 +246,6 @@ final class Document
             }
             $required = [
                 'vendor_code' => [$this->vendor_code, 'Vendor code'],
-                'po_number' => [$this->po_number, 'Purchase order number'],
                 'work_for' => [$this->work_for, 'Location / site'],
                 'customer.address' => [$this->customer['address'], 'Billing address'],
                 'customer.place_of_supply' => [$this->customer['place_of_supply'], 'Place of supply'],
@@ -379,7 +381,7 @@ final class Document
 
         $split = $this->tax_type === self::TAX_CGST_SGST;
         $grand = $subtotal + $tax;
-        $payable = intdiv($grand + 50, 100);
+        $payable = $this->apply_round_off ? intdiv($grand + 50, 100) * 100 : $grand;
         $cgst = $split ? intdiv($tax + 1, 2) : 0;
         $this->totals = [
             'subtotal' => $subtotal / 100,
@@ -388,8 +390,8 @@ final class Document
             'sgst' => $split ? ($tax - $cgst) / 100 : 0,
             'igst' => $split ? 0 : $tax / 100,
             'grand_total' => $grand / 100,
-            'round_off' => ($payable * 100 - $grand) / 100,
-            'payable' => $payable,
+            'round_off' => ($payable - $grand) / 100,
+            'payable' => $payable / 100,
         ];
 
         // Alternate the extra paise across odd groups, starting with CGST.
@@ -407,7 +409,7 @@ final class Document
             $g['tax'] /= 100;
             $this->hsn_summary[] = $g;
         }
-        $this->amount_in_words = amount_in_words($payable, $this->settings['currency_name'] ?? 'Rupees');
+        $this->amount_in_words = amount_in_words($this->totals['payable'], $this->settings['currency_name'] ?? 'Rupees');
     }
 
     // ------------------------------------------------------------------
@@ -449,20 +451,14 @@ final class Document
         return preg_replace('/^(\d{4})-(\d{2})-(\d{2})$/', '$3-$2-$1', $this->date);
     }
 
-    public static function suggestedNumber(string $type, array $org, DateTimeInterface $date): string
+    private static function quotationPrefix(array $org, DateTimeInterface $date): string
     {
-        $numbering = $org['numbering'];
-        if ($type === self::TYPE_INVOICE && !empty($numbering['monthly_invoice'])) {
-            return $numbering['invoice_prefix'] . $date->format('ym') . '-I' . random_int(100, 999);
-        }
-
-        // Other series use the Indian financial year (Apr–Mar).
+        // Quotation numbers use the Indian financial year (Apr–Mar).
         $year  = (int) $date->format('Y');
         $month = (int) $date->format('n');
         $start = $month >= 4 ? $year : $year - 1;
         $fy    = substr((string) $start, -2) . '-' . substr((string) ($start + 1), -2);
-        $key   = $type === self::TYPE_INVOICE ? 'invoice_prefix' : 'quotation_prefix';
-        return ($numbering[$key] ?? '') . $fy . '/';
+        return ($org['numbering']['quotation_prefix'] ?? '') . $fy . '/';
     }
 
     /**

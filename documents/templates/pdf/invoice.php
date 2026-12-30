@@ -32,7 +32,9 @@ $compact = count($doc->items) + count($doc->hsn_summary) > 7;
 </td><td class="doc-meta">
     <div><span>Invoice no.</span><b class="invoice-number<?= mb_strlen($doc->number) > 28 ? ' long' : '' ?>"><?= e($doc->number) ?></b></div>
     <div><span>Invoice Date</span><b><?= e($doc->invoiceDateLabel()) ?></b></div>
-    <div><span>PO No.</span><b><?= e($doc->po_number ?: '—') ?></b></div>
+    <?php if ($doc->po_number !== ''): ?>
+        <div><span>PO No.</span><b><?= e($doc->po_number) ?></b></div>
+    <?php endif; ?>
 </td></tr></table>
 <table class="parties frame joined"><tr class="party-head"><th>Bill To</th><th>Copy To</th><th></th></tr><tr>
     <td><strong><?= e($c['name']) ?></strong><div><?= $c['address'] !== '' ? nl2br_e($c['address']) : '&mdash;' ?></div></td>
@@ -52,7 +54,15 @@ $compact = count($doc->items) + count($doc->hsn_summary) > 7;
 <table class="hsn frame"><thead><tr><th rowspan="2">HSN/SAC.</th><th rowspan="2">Taxable Value</th><?php if ($igst): ?><th colspan="2">Integrated Tax (IGST)</th><?php else: ?><th colspan="2">Central Tax (CGST)</th><th colspan="2">State Tax (SGST)</th><?php endif; ?></tr><tr><?php if ($igst): ?><th>Rate</th><th>Amount</th><?php else: ?><th>Rate</th><th>Amount</th><th>Rate</th><th>Amount</th><?php endif; ?></tr></thead><tbody>
 <?php foreach ($doc->hsn_summary as $g): ?><tr><td><?= e($g['hsn']) ?></td><td><?= e(money($g['taxable'])) ?></td><?php if ($igst): ?><td><?= e(Document::rateLabel($g['igst_rate'])) ?>%</td><td><?= e(money($g['igst_amount'])) ?></td><?php else: ?><td><?= e(Document::rateLabel($g['cgst_rate'])) ?>%</td><td><?= e(money($g['cgst_amount'])) ?></td><td><?= e(Document::rateLabel($g['sgst_rate'])) ?>%</td><td><?= e(money($g['sgst_amount'])) ?></td><?php endif; ?></tr><?php endforeach; ?>
 <tr class="total"><td>Total Amount</td><td><?= e(money($t['subtotal'])) ?></td><?php if ($igst): ?><td></td><td><?= e(money($t['igst'])) ?></td><?php else: ?><td></td><td><?= e(money($t['cgst'])) ?></td><td></td><td><?= e(money($t['sgst'])) ?></td><?php endif; ?></tr></tbody></table>
-<table class="summary frame gap"><tr><td class="bank"><h3>Bank Details</h3><table><tr><th>Bank Name:</th><td><?= e($org['bank']['bank_name']) ?></td></tr><tr><th>Branch Name:</th><td><?= e($org['bank']['branch']) ?></td></tr><tr><th>Account no.:</th><td><?= e($org['bank']['account_no']) ?></td></tr><tr><th>IFSC Code:</th><td><?= e($org['bank']['ifsc']) ?></td></tr></table></td><td class="totals"><table><tr><th>Total Taxable Amount</th><td><?= e(money($t['subtotal'])) ?></td></tr><tr><th>Total Tax Amount</th><td><?= e(money($t['tax'])) ?></td></tr><tr><th>Round Off</th><td><?= e(money($t['round_off'])) ?></td></tr><tr class="final"><th>Final Amount</th><td><?= e(money($t['payable'])) ?></td></tr></table></td></tr></table>
+<table class="summary frame gap"><tr><td class="bank"><h3>Bank Details</h3><table><tr><th>Bank Name:</th><td><?= e($org['bank']['bank_name']) ?></td></tr><tr><th>Branch Name:</th><td><?= e($org['bank']['branch']) ?></td></tr><tr><th>Account no.:</th><td><?= e($org['bank']['account_no']) ?></td></tr><tr><th>IFSC Code:</th><td><?= e($org['bank']['ifsc']) ?></td></tr></table></td>
+<td class="totals"><table>
+    <tr><th>Total Taxable Amount</th><td><?= e(money($t['subtotal'])) ?></td></tr>
+    <tr><th>Total Tax Amount</th><td><?= e(money($t['tax'])) ?></td></tr>
+    <?php if ($doc->apply_round_off): ?>
+        <tr><th>Round Off</th><td><?= e(money($t['round_off'])) ?></td></tr>
+    <?php endif; ?>
+    <tr class="final"><th>Final Amount</th><td><?= e(money($t['payable'])) ?></td></tr>
+</table></td></tr></table>
 <table class="footer-block"><tr>
     <td class="terms">
         <?php foreach ($doc->terms as $i => $term): ?>

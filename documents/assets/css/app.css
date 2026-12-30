@@ -281,7 +281,7 @@ html { scroll-behavior: smooth; }
 .invoice-subject-grid label { display: grid; grid-template-columns: 64px 1fr; align-items: center; min-height: 28px; border-bottom: 1px solid #7297c4; color: var(--invoice-red); font-weight: 800; }
 .invoice-subject-grid label:last-child { border-bottom: 0; }
 .invoice-subject-grid label span { text-align: left; padding-left: 10px; }
-.invoice-subject-grid input { width: calc(100% - 8px); padding: 3px; color: var(--invoice-red); font-weight: 800; text-align: left; text-transform: uppercase; }
+.invoice-subject-grid input { width: calc(100% - 8px); padding: 3px; color: var(--invoice-red); font-weight: 800; text-align: left; }
 .invoice-add-item:disabled { opacity: .6; cursor: not-allowed; }
 .invoice-items-section { position: relative; padding-bottom: 44px; min-height: 430px; margin-top: 6px; border: 1px solid #222; }
 .invoice-items-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
@@ -289,7 +289,7 @@ html { scroll-behavior: smooth; }
 .invoice-items-table th:nth-child(1) { width: 76px; }.invoice-items-table th:nth-child(2) { width: 65px; }.invoice-items-table th:nth-child(3) { width: auto; }.invoice-items-table th:nth-child(4) { width: 82px; }.invoice-items-table th:nth-child(5) { width: 82px; }.invoice-items-table th:nth-child(6) { width: 78px; }.invoice-items-table th:nth-child(7) { width: 130px; }.invoice-items-table th:nth-child(8) { width: 24px; border-right: 0; }
 .invoice-items-table td { padding: 8px 3px 4px; vertical-align: top; text-align: center; }
 .invoice-items-table input, .invoice-items-table textarea, .invoice-items-table select { width: 100%; padding: 4px 3px; border-color: transparent; text-align: center; font-weight: 700; resize: vertical; }
-.invoice-items-table textarea { text-align: left; text-transform: uppercase; }
+.invoice-items-table textarea { text-align: left; }
 .invoice-items-table th:nth-child(3) { text-align: left; padding-left: 7px; }
 .invoice-paper .f-hsn, .invoice-vendor input { background: #f3f9ff; border: 1px solid #95b6d6; }
 .invoice-items-table .c-taxable { display: block; padding: 5px 2px; text-align: right; font-weight: 700; }
@@ -313,6 +313,9 @@ html { scroll-behavior: smooth; }
 .invoice-bank-box dt { text-align: right; }.invoice-bank-box dd { text-align: left; }
 .invoice-totals-box dt, .invoice-totals-box dd { border-bottom: 1px solid #7297c4; }
 .invoice-totals-box dd { text-align: right; }
+.invoice-round-off { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.invoice-round-off input { accent-color: var(--invoice-blue); cursor: pointer; }
+.invoice-round-off input:focus-visible { outline: 2px solid var(--invoice-blue); outline-offset: 2px; }
 .invoice-totals-box .final { border-bottom: 0; font-size: 12px; }
 /* Use the PDF footer's typeface and proportions before applying editor zoom. */
 @font-face {

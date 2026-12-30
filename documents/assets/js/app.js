@@ -9,6 +9,7 @@
     var template   = document.getElementById('itemRowTemplate');
     var addBtn     = document.getElementById('addRowBtn');
     var taxType    = document.getElementById('tax_type');
+    var applyRoundOff = document.getElementById('applyRoundOff');
     var itemCount  = document.getElementById('itemCount');
     var currency   = form.getAttribute('data-currency') || '₹';
 
@@ -117,7 +118,8 @@
         });
 
         var grand = subtotal + tax;
-        var payable = Math.floor((grand + 50) / 100) * 100;
+        // Quotations always round. Invoices round only when selected.
+        var payable = !applyRoundOff || applyRoundOff.checked ? Math.floor((grand + 50) / 100) * 100 : grand;
         var roundOff = payable - grand;
         var cgst = Math.floor((tax + 1) / 2);
         var sgst = tax - cgst;
@@ -204,6 +206,7 @@
     });
 
     if (taxType) { taxType.addEventListener('change', recalc); }
+    if (applyRoundOff) { applyRoundOff.addEventListener('change', recalc); }
 
     var gstin = document.getElementById('customer_gstin');
     if (gstin) {
@@ -247,7 +250,7 @@
     function validateText(field) {
         var message = field.required && !field.value.trim() ? 'This field is required.' : '';
         if (field.id === 'number' && form.classList.contains('invoice-paper-form') && field.value.trim().endsWith('/')) {
-            message = 'Complete the invoice number after the prefix.';
+            message = 'Enter a complete invoice number.';
         }
         if (field === terms && terms.value.split('\n').filter(function (line) { return line.trim(); }).length > maxTerms) {
             message = 'Enter at most ' + maxTerms + ' non-empty terms.';

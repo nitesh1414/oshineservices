@@ -6,13 +6,12 @@ $copy = $doc->copy_to;
 $igst = $doc->tax_type === Document::TAX_IGST;
 $err = static function (string $key) use ($errors): string { return isset($errors[$key]) ? ' invoice-field-error' : ''; };
 $orgPayload = [];
-$today = new DateTime('today');
 foreach ($organizations as $id => $profile) {
     $orgPayload[(string) $id] = [
         'name' => $profile['name'], 'address' => $profile['address'], 'phone' => $profile['phone'],
         'email' => $profile['email'], 'gstin' => $profile['gstin'], 'state' => $profile['state'],
         'state_code' => $profile['state_code'], 'vendor_code' => $profile['vendor_code'],
-        'number' => $profile['slug'] === $org['slug'] ? $doc->number : Document::suggestedNumber(Document::TYPE_INVOICE, $profile, $today),
+        'number' => $profile['slug'] === $org['slug'] ? $doc->number : '',
         'terms' => implode("\n", $profile['invoice_terms']),
         'declaration' => $profile['invoice_declaration'],
         'stamp' => $profile['stamp'], 'signatory' => $profile['signatory'],
@@ -27,7 +26,7 @@ foreach ($organizations as $id => $profile) {
         <div>
             <a href="index.php" class="invoice-back">Dashboard</a>
             <strong>Invoice editor</strong>
-            <span>All fields are required, including for proforma invoices.</span>
+            <span>Only PO No. and Round Off are optional.</span>
         </div>
         <div class="invoice-toolbar-actions">
             <label for="organizationSwitcher">Organization</label>
@@ -82,7 +81,7 @@ foreach ($organizations as $id => $profile) {
                     </div>
                 </div>
                 <div class="invoice-number-block">
-                    <label>Invoice no.<input class="<?= $err('number') ?>" name="number" id="number" title="Complete the invoice number after the prefix" value="<?= e($doc->number) ?>" required maxlength="40"></label>
+                    <label>Invoice No. *<input class="<?= $err('number') ?>" name="number" id="number" autocomplete="off" value="<?= e($doc->number) ?>" required maxlength="40"></label>
                     <div class="invoice-date">
                         <label for="date">Invoice Date</label>
                         <div class="invoice-date-controls">
@@ -96,7 +95,7 @@ foreach ($organizations as $id => $profile) {
                             </button>
                         </div>
                     </div>
-                    <label>PO No.<input required class="<?= $err('po_number') ?>" name="po_number" id="po_number" value="<?= e($doc->po_number) ?>" maxlength="60"></label>
+                    <label>PO No. (optional)<input name="po_number" id="po_number" value="<?= e($doc->po_number) ?>" maxlength="60"></label>
                 </div>
             </section>
 
@@ -122,8 +121,8 @@ foreach ($organizations as $id => $profile) {
 
             <section class="invoice-subject-grid">
                 <strong>Subject</strong>
-                <label><span>work -</span><input class="<?= $err('subject') ?>" name="subject" maxlength="200" id="subject" value="<?= e($doc->subject) ?>" required placeholder="Description of work"></label>
-                <label><span>for -</span><input required name="work_for" maxlength="160" value="<?= e($doc->work_for) ?>" placeholder="Location / site"></label>
+                <label><span>work -</span><input class="<?= $err('subject') ?>" name="subject" autocapitalize="off" maxlength="200" id="subject" value="<?= e($doc->subject) ?>" required placeholder="Description of work"></label>
+                <label><span>for -</span><input required name="work_for" autocapitalize="off" maxlength="160" value="<?= e($doc->work_for) ?>" placeholder="Location / site"></label>
             </section>
 
             <section class="invoice-items-section">
@@ -155,7 +154,18 @@ foreach ($organizations as $id => $profile) {
                     <dl><dt>Bank Name:</dt><dd id="editorBankName"><?= e($org['bank']['bank_name']) ?></dd><dt>Branch Name:</dt><dd id="editorBankBranch"><?= e($org['bank']['branch']) ?></dd><dt>Account no.:</dt><dd id="editorBankAccount"><?= e($org['bank']['account_no']) ?></dd><dt>IFSC Code:</dt><dd id="editorBankIfsc"><?= e($org['bank']['ifsc']) ?></dd></dl>
                 </div>
                 <div class="invoice-totals-box">
-                    <dl><dt>Total Taxable Amount</dt><dd id="invoiceSubtotal">0.00</dd><dt>Total Tax Amount</dt><dd id="invoiceTaxTotal">0.00</dd><dt>Round Off</dt><dd id="sumRound">0.00</dd><dt class="final">Final Amount</dt><dd class="final" id="sumPayable">₹ 0.00</dd></dl>
+                    <dl>
+                        <dt>Total Taxable Amount</dt><dd id="invoiceSubtotal">0.00</dd>
+                        <dt>Total Tax Amount</dt><dd id="invoiceTaxTotal">0.00</dd>
+                        <dt>
+                            <label class="invoice-round-off">
+                                <input type="checkbox" id="applyRoundOff" name="apply_round_off" value="1"<?= $doc->apply_round_off ? ' checked' : '' ?>>
+                                Round Off
+                            </label>
+                        </dt>
+                        <dd id="sumRound">0.00</dd>
+                        <dt class="final">Final Amount</dt><dd class="final" id="sumPayable" aria-live="polite">₹ 0.00</dd>
+                    </dl>
                 </div>
             </section>
 

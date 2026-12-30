@@ -19,7 +19,7 @@ return [
     'default_gst_rate' => 18,
     'default_unit'     => 'Nos',
     'gst_rates'        => [0, 5, 12, 18, 28],
-    'units'            => ['Nos', 'Sq.Ft', 'Sq.Mtr', 'R.Ft', 'R.Mtr', 'Kg', 'Ltr', 'Set', 'Lot', 'Job', 'Hrs', 'Days', 'Month'],
+    'units'            => ['Nos', 'M2', 'FT2', 'EA', 'LS', 'Kg', 'Ltr', 'Lot'],
     'quotation_validity_days' => 30,
 
     // PDF layout

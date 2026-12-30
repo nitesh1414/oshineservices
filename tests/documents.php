@@ -39,7 +39,7 @@ function checkSummary(Document $doc): void
 
 $input = [
     'number' => 'INV/001', 'date' => '2026-01-01', 'invoice_title' => 'INVOICE',
-    'vendor_code' => '123', 'po_number' => 'PO-01', 'subject' => 'Printing', 'work_for' => 'Site',
+    'vendor_code' => '123', 'subject' => 'Printing', 'work_for' => 'Site',
     'customer' => ['name' => 'Customer', 'address' => 'Street', 'place_of_supply' => 'City',
                    'gstin' => '27ABCDE1234F1Z0', 'pan' => 'ABCDE1234F'],
     'copy_to' => ['name' => 'Office', 'attention' => 'Manager', 'address' => 'Street'],
@@ -47,9 +47,25 @@ $input = [
     'description' => ['Sample'], 'qty' => ['7.3'], 'rate' => ['1.45'], 'gst_rate' => ['18'],
     'hsn' => ['9901'], 'sor' => ['001'], 'unit' => ['Nos'],
 ];
+foreach ($organizations as $org) {
+    $invoice = Document::defaults(Document::TYPE_INVOICE, $org, $settings);
+    check($invoice->number === '' && !$invoice->apply_round_off, 'New invoice must start blank and unrounded');
+    $quotation = Document::defaults(Document::TYPE_QUOTATION, $org, $settings);
+    check(strpos($quotation->number, $org['numbering']['quotation_prefix']) === 0, 'Missing quotation prefix');
+}
 foreach (['INVOICE', 'PROFORMA INVOICE'] as $title) {
     $form = array_replace($input, ['invoice_title' => $title]);
-    check(build($form)->isValid(), "Valid $title rejected");
+    $exact = build($form);
+    check($exact->isValid(), "$title rejected without PO");
+    check(build($form + ['po_number' => '  '])->isValid(), "$title rejected a blank PO");
+    check(build($form + ['po_number' => 'PO-01'])->po_number === 'PO-01', "$title lost a supplied PO");
+    check($exact->totals['payable'] === 12.5 && $exact->totals['round_off'] === 0, "$title rounded without opt-in");
+    check($exact->amount_in_words === 'Rupees Twelve and Paise Fifty Only', "$title lost paise in words");
+    $rounded = build($form + ['apply_round_off' => '1']);
+    check($rounded->totals['payable'] === 13 && $rounded->totals['round_off'] === 0.5, "$title failed to round up");
+    check($exact->hsn_summary === $rounded->hsn_summary, "$title rounding changed the tax breakdown");
+    $down = build(array_replace($form, ['apply_round_off' => '1', 'qty' => ['1'], 'rate' => ['12.49'], 'gst_rate' => ['0']]));
+    check($down->totals['payable'] === 12 && $down->totals['round_off'] === -0.49, "$title failed to round down");
     foreach ($form as $field => $value) {
         $missing = $form;
         unset($missing[$field]);
@@ -69,8 +85,8 @@ foreach (['invoice', 'quotation'] as $type) {
     foreach ([1, 2] as $id) {
         $doc = build($input, $type, $id);
         checkSummary($doc);
-        check($doc->totals['subtotal'] === 10.59 && $doc->totals['tax'] === 1.91
-            && $doc->totals['payable'] === 13 && $doc->totals['round_off'] === 0.5, 'Half paise rounding');
+        check($doc->totals['subtotal'] === 10.59 && $doc->totals['tax'] === 1.91, 'Half paise rounding');
+        check($doc->totals['payable'] === ($type === 'invoice' ? 12.5 : 13), "Incorrect default payable for $type");
     }
     $rows = $input;
     foreach (['description', 'hsn', 'sor', 'qty', 'unit', 'rate', 'gst_rate'] as $field) {
